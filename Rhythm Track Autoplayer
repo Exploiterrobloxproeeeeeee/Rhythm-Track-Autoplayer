@@ -115,22 +115,22 @@ local function noteAdded(note)
     if color == "green" then
         task.spawn(function()
             repeat task.wait() until note.Position.X <= -511.86 and note.Position.Y >= 701.2
-            keyclick(Enum.KeyCode.A, 0)
+            keyclick(Enum.KeyCode.Z, 0)
         end)
     elseif color == "red" then
         task.spawn(function()
             repeat task.wait() until note.Position.X <= -511.34 and note.Position.Y >= 702.09
-            keyclick(Enum.KeyCode.S, 0)
+            keyclick(Enum.KeyCode.X, 0)
         end)
     elseif color == "blue" then
         task.spawn(function()
             repeat task.wait() until note.Position.X <= -510.82 and note.Position.Y >= 702.9
-            keyclick(Enum.KeyCode.K, 0)
+            keyclick(Enum.KeyCode.N, 0)
         end)
     elseif color == "yellow" then
         task.spawn(function()
             repeat task.wait() until note.Position.X <= -510.29 and note.Position.Y >= 703.8
-            keyclick(Enum.KeyCode.L, 0)
+            keyclick(Enum.KeyCode.M, 0)
         end)
     end
 end
