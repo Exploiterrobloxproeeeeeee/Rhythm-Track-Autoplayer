@@ -1,0 +1,140 @@
+--[[
+    AUTO-PLAYER & ANIMATED NOTIFIER (WITH IMAGE)
+]]
+
+local NotificationTitle = "Autoplayer Active!"
+local NotificationDesc = "Load into any Song and Autoplay!"
+local ImageUrl = "rbxassetid://106858456820308" -- Change this to your Asset ID
+local DisplayTime = 10 
+
+--// Services
+local vim = cloneref(Instance.new("VirtualInputManager"))
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+
+--// Animated Notification Function
+local function CreateNotify(title, desc, icon)
+    local sg = Instance.new("ScreenGui")
+    sg.Name = "AnimatedNotify"
+    sg.DisplayOrder = 999
+    sg.Parent = CoreGui
+
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 300, 0, 85) -- Slightly wider to fit image
+    frame.Position = UDim2.new(1, 300, 1, -100) 
+    frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    frame.BackgroundTransparency = 1 
+    frame.BorderSizePixel = 0
+    frame.Parent = sg
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 10)
+    corner.Parent = frame
+
+    --// Image Setup
+    local imgLabel = Instance.new("ImageLabel")
+    imgLabel.Size = UDim2.new(0, 50, 0, 50)
+    imgLabel.Position = UDim2.new(0, 12, 0.5, -25)
+    imgLabel.BackgroundTransparency = 1
+    imgLabel.Image = icon
+    imgLabel.ImageTransparency = 1
+    imgLabel.Parent = frame
+    
+    local imgCorner = Instance.new("UICorner")
+    imgCorner.CornerRadius = UDim.new(0, 8)
+    imgCorner.Parent = imgLabel
+
+    --// Text Setup (Shifted right to make room for image)
+    local tLabel = Instance.new("TextLabel")
+    tLabel.Size = UDim2.new(1, -80, 0, 30)
+    tLabel.Position = UDim2.new(0, 72, 0, 8)
+    tLabel.BackgroundTransparency = 1
+    tLabel.Text = title
+    tLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    tLabel.TextSize = 17
+    tLabel.Font = Enum.Font.GothamBold
+    tLabel.TextXAlignment = Enum.TextXAlignment.Left
+    tLabel.TextTransparency = 1 
+    tLabel.Parent = frame
+
+    local dLabel = Instance.new("TextLabel")
+    dLabel.Size = UDim2.new(1, -80, 0, 40)
+    dLabel.Position = UDim2.new(0, 72, 0, 35)
+    dLabel.BackgroundTransparency = 1
+    dLabel.Text = desc
+    dLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+    dLabel.TextSize = 13
+    dLabel.Font = Enum.Font.Gotham
+    dLabel.TextWrapped = true
+    dLabel.TextXAlignment = Enum.TextXAlignment.Left
+    dLabel.TextTransparency = 1 
+    dLabel.Parent = frame
+
+    --// Tween Settings
+    local tweenInfo = TweenInfo.new(0.6, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+    
+    local function playFade(transparency)
+        TweenService:Create(frame, tweenInfo, {BackgroundTransparency = transparency}):Play()
+        TweenService:Create(tLabel, tweenInfo, {TextTransparency = transparency}):Play()
+        TweenService:Create(dLabel, tweenInfo, {TextTransparency = transparency}):Play()
+        TweenService:Create(imgLabel, tweenInfo, {ImageTransparency = transparency}):Play()
+    end
+
+    -- Intro Animation
+    TweenService:Create(frame, tweenInfo, {Position = UDim2.new(1, -320, 1, -100)}):Play()
+    playFade(0)
+
+    -- Outro Animation
+    task.delay(DisplayTime, function()
+        TweenService:Create(frame, tweenInfo, {Position = UDim2.new(1, 350, 1, -100)}):Play()
+        playFade(1)
+        task.wait(0.6)
+        sg:Destroy()
+    end)
+end
+
+--// Autoplayer Logic
+local function keyclick(key, delay)
+    vim:SendKeyEvent(true, key, false, game)
+    task.wait(delay)
+    vim:SendKeyEvent(false, key, false, game)
+end
+
+local function colorCheck(color)
+    if color == Color3.fromRGB(15, 157, 88) then return "green" end
+    if color == Color3.fromRGB(219, 68, 55) then return "red" end
+    if color == Color3.fromRGB(66, 133, 244) then return "blue" end
+    if color == Color3.fromRGB(244, 160, 0) then return "yellow" end
+    return nil
+end
+
+local function noteAdded(note)
+    task.wait(0.3)
+    local color = colorCheck(note.Color)
+    
+    if color == "green" then
+        task.spawn(function()
+            repeat task.wait() until note.Position.X <= -511.86 and note.Position.Y >= 701.2
+            keyclick(Enum.KeyCode.A, 0)
+        end)
+    elseif color == "red" then
+        task.spawn(function()
+            repeat task.wait() until note.Position.X <= -511.34 and note.Position.Y >= 702.09
+            keyclick(Enum.KeyCode.S, 0)
+        end)
+    elseif color == "blue" then
+        task.spawn(function()
+            repeat task.wait() until note.Position.X <= -510.82 and note.Position.Y >= 702.9
+            keyclick(Enum.KeyCode.K, 0)
+        end)
+    elseif color == "yellow" then
+        task.spawn(function()
+            repeat task.wait() until note.Position.X <= -510.29 and note.Position.Y >= 703.8
+            keyclick(Enum.KeyCode.L, 0)
+        end)
+    end
+end
+
+--// Start
+CreateNotify(NotificationTitle, NotificationDesc, ImageUrl)
+local connection = workspace.Notes.ChildAdded:Connect(noteAdded)
